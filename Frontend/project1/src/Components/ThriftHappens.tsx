@@ -2,12 +2,9 @@ import CheckoutContainer from "./CheckoutContainer.tsx";
 import NavBar from "./NavBar.tsx";
 import ItemsContainer from "./ItemsContainer.tsx";
 import type {ClothingCategory, ClothingProduct, ClothingSize, Fit} from "../Data/data.ts";
-import {useState} from "react";
-
-// Interface that holds an array of Products
-interface ClothingData {
-    data: ClothingProduct[];
-}
+import {useEffect, useState, type SubmitEvent, type ChangeEvent} from "react";
+import axios from "axios";
+import FormComponent from "./FormComponent.tsx";
 
 // Interface that outlines all data types for the data.ts import
 export interface ClothesInfo {
@@ -67,26 +64,54 @@ export interface ClothingCardProps {
     handleAddtoCart: (cartItem: CartItems) => void;
 }
 
-function ThriftHappens({ data }: ClothingData) {
+// Interface to pass props to form component
+export interface FormComponentProps {
+    clothesArticle: ClothingProduct,
+    handleOnSubmit: (e: SubmitEvent<HTMLFormElement>) => void;
+    handleOnChange: (e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => void;
+}
+
+function ThriftHappens() {
     // States
     const [isVisible, setIsVisible] = useState<boolean>(false);
     const [cartItems, setCartItems] = useState<CartItems[]>([])
     const [total, setTotal] = useState<number>(0);
-    const [productInfo, setProductInfo] = useState<ClothesInfo[]>(() =>
-        data.map((clothes) => ({
-            id: clothes.id,
-            name: clothes.name,
-            image: clothes.image,
-            fit: clothes.fit,
-            category: clothes.category,
-            color: clothes.color,
-            description: clothes.description,
-            size: clothes.size,
-            price: clothes.price,
-            quantity: clothes.quantity,
-            itemQuantity: clothes.itemQuantity,
-        })),
-    );
+    const [productInfo, setProductInfo] = useState<ClothesInfo[]>([]);
+    const [clothesArticle, setClothesArticle] = useState<ClothingProduct>({
+        id: 0,
+        name: "",
+        image: "",
+        fit: "men",
+        category: "t-shirt",
+        color: "",
+        description: "",
+        size: "M",
+        price: 0,
+        quantity: 0,
+        itemQuantity: 0
+    });
+
+    async function getProductsFromDB() {
+        try {
+            const { data } = await axios.get("http://localhost:3000/data");
+            setProductInfo(data);
+        } catch (error) {
+            console.log(error);
+        }
+    }
+
+    useEffect(() => {
+        async function getProductsFromDB() {
+            try {
+                const { data } = await axios.get("http://localhost:3000/data");
+                setProductInfo(data);
+            } catch (error) {
+                console.log(error);
+            }
+        }
+
+        getProductsFromDB();
+    }, []);
 
     // Handles quantity change while ensuring value stays withing range of 0 and stock quantity
     function handleQuantityChange(id: number ,value: number) {
@@ -172,6 +197,23 @@ function ThriftHappens({ data }: ClothingData) {
         setTotal(0);
     }
 
+    // Function to handle state change when typing in an input
+    function handleOnChange(e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) {
+        const {name, value} = e.target;
+        const numericFields = ["id", "price", "quantity", "itemQuantity"];
+
+        setClothesArticle((prevArticle) => ({
+            ...prevArticle,
+            [name]: numericFields.includes(name) ? Number(value) : value,
+
+        }))
+    }
+
+    function handleOnSubmit (e: SubmitEvent<HTMLFormElement>) {
+        e.preventDefault();
+        return;
+    }
+
     return (
         <div>
             <div>
@@ -179,9 +221,10 @@ function ThriftHappens({ data }: ClothingData) {
             </div>
             <div>
                 <button>Add New Item</button>
+                <FormComponent clothesArticle={clothesArticle} handleOnSubmit={handleOnSubmit} handleOnChange={handleOnChange} />
             </div>
             <div>
-                <ItemsContainer data={data} clothesInfo={productInfo} handleQtyChange={handleQuantityChange} handleAddtoCart={handleAddtoCart}/>
+                <ItemsContainer data={productInfo} clothesInfo={productInfo} handleQtyChange={handleQuantityChange} handleAddtoCart={handleAddtoCart}/>
             </div>
             // This div holds my revolutionary (Not really) pop in from the right side of the screen cart checkout
             <div className="cartDiv">
