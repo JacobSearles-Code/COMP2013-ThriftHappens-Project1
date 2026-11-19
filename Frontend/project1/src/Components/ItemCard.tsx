@@ -29,6 +29,8 @@ function ItemCard({
                         total: clothesInfo.price * clothesInfo.itemQuantity,
                     }))}
                     >Add to Cart</button>
+                    <button>Edit</button>
+                    <button>Delete</button>
                 </div>
             </div>
         </div>

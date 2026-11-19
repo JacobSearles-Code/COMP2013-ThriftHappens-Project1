@@ -137,7 +137,7 @@ button:enabled:hover {
 
 .cartItemsDiv {
     height: 75%;
-    /* Had to add a scroll bar to the cart because my partner added every single item to the cart at once*/
+    /* Had to add a scroll bar to the cart because my partner added every single item to the cart at once */
     overflow-y: scroll;
     overflow-x: hidden;
     border-bottom: 2px solid black;

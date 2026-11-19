@@ -178,6 +178,9 @@ function ThriftHappens({ data }: ClothingData) {
                 <NavBar />
             </div>
             <div>
+                <button>Add New Item</button>
+            </div>
+            <div>
                 <ItemsContainer data={data} clothesInfo={productInfo} handleQtyChange={handleQuantityChange} handleAddtoCart={handleAddtoCart}/>
             </div>
             // This div holds my revolutionary (Not really) pop in from the right side of the screen cart checkout
