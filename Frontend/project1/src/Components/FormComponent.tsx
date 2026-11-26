@@ -8,11 +8,12 @@ const clothingSize: ClothingSize[] = ['XS','S','M','L','XL','XXL'];
 function FormComponent({
     clothesArticle,
     handleOnSubmit,
-    handleOnChange
+    handleOnChange,
+    responseMessage,
     }: FormComponentProps) {
 
     return (
-        <div>
+        <div className="addItemDiv">
             <form onSubmit={handleOnSubmit}>
                 <label htmlFor="name">Name: </label><input type="text" name="name" id="name" value={clothesArticle.name} onChange={handleOnChange}/>
                 <br/>
@@ -36,7 +37,14 @@ function FormComponent({
                 <select name="size" id="size" value={clothesArticle.size} onChange={handleOnChange}>
                     {clothingSize.map((size) => <option key={size} value={size}>{size}</option>)}
                 </select>
+                <br/>
+                <label htmlFor="price">Price: </label><input type="number" name="price" id="price" min="0" step="0.50" onChange={handleOnChange} value={clothesArticle.price}/>
+                <br/>
+                <label htmlFor="quantity">Quantity: </label><input type="number" name="quantity" id="quantity" min="0" step="1" onChange={handleOnChange} value={clothesArticle.quantity}/>
+                <br/>
+                <button>Submit</button>
             </form>
+            <p>{responseMessage}</p>
         </div>
     )
 }

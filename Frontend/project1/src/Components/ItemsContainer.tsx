@@ -3,14 +3,10 @@ import type {ItemContainerProps} from "./ThriftHappens.tsx";
 
 
 function ItemsContainer({
-    data,
-    clothesInfo,
-    handleQtyChange,
-    handleAddtoCart,
+                            data, clothesInfo, handleQtyChange, handleAddtoCart, handleOnDeleteFromDB, handleOnEdit,
                         }: ItemContainerProps) {
 
-    return (
-        <div className="cardContainer">
+    return (<div className="cardContainer">
             {/* Maps incoming data to ItemCards to display all items */}
             {data.map((clothes) => {
                 const info = clothesInfo.find((info) => info.id === clothes.id);
@@ -18,16 +14,14 @@ function ItemsContainer({
                     return null;
                 }
 
-                return (
-                    <ItemCard key={clothes.id} clothesInfo={info}
-                        handleQtyChange={(value) => handleQtyChange(clothes.id, value)}
-                        handleAddtoCart={handleAddtoCart}
-                    />
-                )
+                return (<ItemCard key={clothes.id} clothesInfo={info}
+                                  handleQtyChange={(value) => handleQtyChange(clothes.id, value)}
+                                  handleAddtoCart={handleAddtoCart} handleOnDeleteFromDB={handleOnDeleteFromDB}
+                                  handleOnEdit={handleOnEdit}
+                    />)
             })}
 
-        </div>
-    )
+        </div>)
 }
 
-export default  ItemsContainer;
+export default ItemsContainer;

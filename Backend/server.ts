@@ -5,6 +5,7 @@ import cors from "cors";
 import mongoose from "mongoose";
 import "dotenv/config";
 import ClothesItem from "./Models/clothesItem.ts";
+import clothesItem from "./Models/clothesItem.ts";
 
 // Constant Variables
 const port: number = 3000;
@@ -44,10 +45,40 @@ server.get("/data", async (request, response) => {
     }
 });
 
-server.patch("/data/:id", async (request, response) => {
+// POST Route to add a clothing item to the database
+server.post("/data", async (request, response) => {
+    const {id, name, image, fit, category, size, color, description, price, quantity, itemQuantity} = request.body;
+    const newArticle = new clothesItem({id, name, image, fit, category, size, color, description, price, quantity, itemQuantity});
+    try {
+        await newArticle.save();
+        response.status(200).send({message: `The new item with id ${id} has been added successfully.`})
+    } catch (error) {
+        console.log(error);
+        response.status(500).send(error);
+    }
+})
 
+// PATCH Route to update a clothing article
+server.patch("/data/:id", async (request, response) => {
+    const id = Number(request.params.id);
+    const clothesArticle = request.body;
+    try {
+        await ClothesItem.findOneAndUpdate({id: id}, {...clothesArticle});
+        response.status(201).send(`Item with ID ${id} has been updated.`);
+    } catch (error) {
+        console.log(error);
+        response.status(500).send(error);
+    }
 });
 
+// DELETE Route to remove an item from DB
 server.delete("/data/:id", async (request, response) => {
-
+    const id = Number(request.params.id); // Parse because params will always convert to a string
+    try {
+        await ClothesItem.findOneAndDelete({id: id});
+        response.status(200).send({message:`Item with ID ${id} deleted successfully`});
+    } catch (error) {
+        console.log(error);
+        response.status(500).send(error);
+    }
 });

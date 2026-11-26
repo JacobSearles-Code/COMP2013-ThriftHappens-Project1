@@ -4,6 +4,8 @@ function ItemCard({
     clothesInfo,
     handleQtyChange,
     handleAddtoCart,
+    handleOnDeleteFromDB,
+    handleOnEdit,
                   }: ClothingCardProps) {
 
     return (
@@ -29,8 +31,8 @@ function ItemCard({
                         total: clothesInfo.price * clothesInfo.itemQuantity,
                     }))}
                     >Add to Cart</button>
-                    <button>Edit</button>
-                    <button>Delete</button>
+                    <button onClick={() => handleOnEdit(clothesInfo.id)}>Edit</button>
+                    <button onClick={() => handleOnDeleteFromDB(clothesInfo.id)}>Delete</button>
                 </div>
             </div>
         </div>

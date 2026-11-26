@@ -55,6 +55,8 @@ export interface ItemContainerProps {
     clothesInfo: ClothesInfo[];
     handleQtyChange: (id: number, value: number) => void;
     handleAddtoCart: (cartItem: CartItems) => void;
+    handleOnDeleteFromDB: (id: number) => void;
+    handleOnEdit: (id:number) => void;
 }
 
 // Interface of props passed to the Clothing Card (includes functions)
@@ -62,6 +64,8 @@ export interface ClothingCardProps {
     clothesInfo: ClothesInfo;
     handleQtyChange: (value: number) => void;
     handleAddtoCart: (cartItem: CartItems) => void;
+    handleOnDeleteFromDB: (id: number) => void;
+    handleOnEdit: (id: number) => void;
 }
 
 // Interface to pass props to form component
@@ -69,16 +73,19 @@ export interface FormComponentProps {
     clothesArticle: ClothingProduct,
     handleOnSubmit: (e: SubmitEvent<HTMLFormElement>) => void;
     handleOnChange: (e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => void;
+    responseMessage: string;
 }
 
 function ThriftHappens() {
     // States
     const [isVisible, setIsVisible] = useState<boolean>(false);
+    const [showForm, setShowForm] = useState<boolean>(false)
     const [cartItems, setCartItems] = useState<CartItems[]>([])
     const [total, setTotal] = useState<number>(0);
     const [productInfo, setProductInfo] = useState<ClothesInfo[]>([]);
+    const [responseMessage, setResponseMessage] = useState<string>("");
     const [clothesArticle, setClothesArticle] = useState<ClothingProduct>({
-        id: 0,
+        id: -1,
         name: "",
         image: "",
         fit: "men",
@@ -94,7 +101,7 @@ function ThriftHappens() {
     async function getProductsFromDB() {
         try {
             const { data } = await axios.get("http://localhost:3000/data");
-            setProductInfo(data);
+            setProductInfo(data.sort((a: ClothingProduct,b: ClothingProduct) => b.id - a.id));
         } catch (error) {
             console.log(error);
         }
@@ -104,7 +111,7 @@ function ThriftHappens() {
         async function getProductsFromDB() {
             try {
                 const { data } = await axios.get("http://localhost:3000/data");
-                setProductInfo(data);
+                setProductInfo(data.sort((a: ClothingProduct,b: ClothingProduct) => b.id - a.id));
             } catch (error) {
                 console.log(error);
             }
@@ -209,9 +216,72 @@ function ThriftHappens() {
         }))
     }
 
-    function handleOnSubmit (e: SubmitEvent<HTMLFormElement>) {
+    // Function to handle adding items to the Database
+    async function handleOnSubmit (e: SubmitEvent<HTMLFormElement>) {
         e.preventDefault();
-        return;
+        if (clothesArticle.id === -1) {
+            try {
+                await axios.post("http://localhost:3000/data",
+                    {...clothesArticle, id: parseInt((Math.random() * 10000 + 50).toFixed(0))
+                    }).then((response) => setResponseMessage(response.data.message));
+                await getProductsFromDB();
+                setClothesArticle({
+                    id: -1,
+                    name: "",
+                    image: "",
+                    fit: "men",
+                    category: "t-shirt",
+                    color: "",
+                    description: "",
+                    size: "M",
+                    price: 0,
+                    quantity: 0,
+                    itemQuantity: 0
+                })
+            } catch (error) {
+                console.log(error);
+            }
+        } else {
+            try {
+                await axios.patch(`http://localhost:3000/data/${clothesArticle.id}`, clothesArticle)
+                    .then((response) => setResponseMessage(response.data.message))
+                    .then(() => getProductsFromDB());
+                setClothesArticle({
+                    id: -1,
+                    name: "",
+                    image: "",
+                    fit: "men",
+                    category: "t-shirt",
+                    color: "",
+                    description: "",
+                    size: "M",
+                    price: 0,
+                    quantity: 0,
+                    itemQuantity: 0
+                });
+            } catch (error) {
+                console.log(error);
+            }
+        }
+    }
+
+    // Function to handle deleting items from the Database based off ID's
+    const handleOnDeleteFromDB = async (id: number) => {
+        try {
+            await axios.delete(`http://localhost:3000/data/${id}`)
+                .then((response) => setResponseMessage(response.data.message))
+                .then(() => getProductsFromDB());
+        } catch (error) {
+            console.log(error);
+        }
+    }
+
+    // Function to handle setting an item up for editing
+    const handleOnEdit = (id:number) => {
+        if (!showForm) {setShowForm(true)}
+        const itemToEdit:ClothingProduct = productInfo.find((item) => item.id === id);
+        if (!itemToEdit) {throw new Error(`Item with ID ${id} not found!`)};
+        setClothesArticle({...itemToEdit});
     }
 
     return (
@@ -219,14 +289,15 @@ function ThriftHappens() {
             <div>
                 <NavBar />
             </div>
-            <div>
-                <button>Add New Item</button>
-                <FormComponent clothesArticle={clothesArticle} handleOnSubmit={handleOnSubmit} handleOnChange={handleOnChange} />
+            <div className="addItemFormDiv">
+                <button className="addItemBtn" onClick={() => setShowForm(!showForm)}>{showForm ? "Close Form" : "Add New Item"}</button>
+                {showForm &&
+                <FormComponent clothesArticle={clothesArticle} handleOnSubmit={handleOnSubmit} handleOnChange={handleOnChange} responseMessage={responseMessage}/>
+                }
             </div>
             <div>
-                <ItemsContainer data={productInfo} clothesInfo={productInfo} handleQtyChange={handleQuantityChange} handleAddtoCart={handleAddtoCart}/>
+                <ItemsContainer data={productInfo} clothesInfo={productInfo} handleQtyChange={handleQuantityChange} handleAddtoCart={handleAddtoCart} handleOnDeleteFromDB={handleOnDeleteFromDB} handleOnEdit={handleOnEdit}/>
             </div>
-            // This div holds my revolutionary (Not really) pop in from the right side of the screen cart checkout
             <div className="cartDiv">
                 <CheckoutContainer cartItems={cartItems} total={total} toggleIsVisible={toggleIsVisible} isVisible={isVisible} handleOnDelete={handleOnDelete} handleEmptyCart={handleEmptyCart}/>
                 <div className={`cartBtn ${isVisible ? "closed" : "open"}`} onClick={toggleIsVisible}><p>&#x1F6D2; Cart</p>{ cartItems.length !== 0 && <div className="alertDot"></div>}</div>

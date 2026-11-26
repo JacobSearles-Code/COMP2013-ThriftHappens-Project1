@@ -100,7 +100,9 @@ button:enabled:hover {
 }
 
 .clothesImg {
-    aspect-ratio: 4 / 4;
+    aspect-ratio: 4/4;
+    min-height: 261px;
+    max-height: 261px;
     border-radius: 1rem;
     overflow: hidden;
     border: 1px solid black;
@@ -216,6 +218,28 @@ button:enabled:hover {
     height: 20px;
     border: 3px solid maroon;
     animation: fadeIn 0.1s ease-out;
+}
+
+.addItemDiv {
+    width: 300px;
+    margin: auto;
+}
+
+.addItemFormDiv {
+    margin: auto;
+    display: flex;
+    flex-direction: column;
+}
+
+.addItemBtn {
+    margin: auto auto 25px;
+    width: 100px;
+}
+
+.addItemDiv form {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
 }
 
 @keyframes fadeIn {
