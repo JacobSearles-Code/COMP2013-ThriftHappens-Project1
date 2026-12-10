@@ -2,6 +2,7 @@ import {type SetStateAction, useState, type Dispatch} from "react";
 import {type CartItems} from "../Types/authTypes.ts";
 import type {ClothingProduct} from "../Data/data.ts";
 
+// Had to look up Dispatch due to how I was modifying my states in order to keep app working
 export default function useCart(setProductInfo: Dispatch<SetStateAction<ClothingProduct[]>>) {
     const [isVisible, setIsVisible] = useState<boolean>(false);
     const [cartItems, setCartItems] = useState<CartItems[]>([])
