@@ -1,4 +1,4 @@
-import type {CartCardProps} from "./ThriftHappens.tsx";
+import type {CartCardProps} from "../Types/authTypes.ts";
 
 function CheckoutCard({
                           id,

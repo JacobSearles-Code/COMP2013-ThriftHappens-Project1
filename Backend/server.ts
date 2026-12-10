@@ -5,12 +5,15 @@ import cors from "cors";
 import mongoose from "mongoose";
 import "dotenv/config";
 import ClothesItem from "./Models/clothesItem.ts";
-import clothesItem from "./Models/clothesItem.ts";
+import User from "./Models/user.ts";
+import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken";
+import { authenticateUser, requireAdmin } from "./Middleware/authMiddleware.ts";
 
 // Constant Variables
 const port: number = 3000;
 const server: Express = express();
-const {MONGODB_URI} = process.env;
+const {MONGODB_URI, JWT_SECRET } = process.env;
 
 // Middleware
 server.use(express.urlencoded({extended: true }));
@@ -18,8 +21,8 @@ server.use(express.json());
 server.use(cors());
 
 // Connection
-if (!MONGODB_URI) {
-    throw new Error("MongoDB URI is missing or null");
+if (!MONGODB_URI || !JWT_SECRET) {
+    throw new Error("MongoDB URI OR Jwt Secret is missing or null");
 }
 
 mongoose.connect(MONGODB_URI).then(() => {
@@ -46,9 +49,9 @@ server.get("/data", async (request, response) => {
 });
 
 // POST Route to add a clothing item to the database
-server.post("/data", async (request, response) => {
+server.post("/data", authenticateUser, requireAdmin, async (request, response) => {
     const {id, name, image, fit, category, size, color, description, price, quantity, itemQuantity} = request.body;
-    const newArticle = new clothesItem({id, name, image, fit, category, size, color, description, price, quantity, itemQuantity});
+    const newArticle = new ClothesItem({id, name, image, fit, category, size, color, description, price, quantity, itemQuantity});
     try {
         await newArticle.save();
         response.status(200).send({message: `The new item with id ${id} has been added successfully.`})
@@ -59,7 +62,7 @@ server.post("/data", async (request, response) => {
 })
 
 // PATCH Route to update a clothing article
-server.patch("/data/:id", async (request, response) => {
+server.patch("/data/:id", authenticateUser, requireAdmin, async (request, response) => {
     const id = Number(request.params.id);
     const clothesArticle = request.body;
     try {
@@ -72,7 +75,7 @@ server.patch("/data/:id", async (request, response) => {
 });
 
 // DELETE Route to remove an item from DB
-server.delete("/data/:id", async (request, response) => {
+server.delete("/data/:id", authenticateUser, requireAdmin, async (request, response) => {
     const id = Number(request.params.id); // Parse because params will always convert to a string
     try {
         await ClothesItem.findOneAndDelete({id: id});
@@ -82,3 +85,41 @@ server.delete("/data/:id", async (request, response) => {
         response.status(500).send(error);
     }
 });
+
+// POST Register route to create new users
+server.post("/register", async (request, response) => {
+    const { username, password } = request.body;
+    try {
+        const hashedPassword = await bcrypt.hash(password, 10);
+        const newUser = new User({username, password: hashedPassword, role: "customer"});
+        await newUser.save();
+        response.status(200).send({message: `User ${username} has been created`});
+    } catch (error) {
+        if (error instanceof mongoose.mongo.MongoServerError && error.code === 11000) {
+            return response.status(409).send({message: "Username already exists."});
+        }
+    }
+})
+
+// POST Login Route
+server.post("/login", async (request, response) => {
+    const { username, password } = request.body;
+    try {
+        // Check if user exists on DB
+        const loginUser = await User.findOne({username});
+        if (!loginUser) {
+            return response.status(400).send({message: "Incorrect username or password"});
+        }
+        // Check if passwords match only if user exists
+        const matchPassword = await bcrypt.compare(password, loginUser.password);
+        if (!matchPassword) {
+            return response.status(400).send({message: "Incorrect username or password"});
+        }
+        // User is authenticated, create a unique JWT Token to confirm the authenticity
+        const jwtToken = jwt.sign({id: loginUser._id, username, role: loginUser.role}, JWT_SECRET, {expiresIn: "1h"});
+        return response.status(200).send({message: "User is authenticated", token: jwtToken});
+    } catch (error) {
+        console.log(error);
+        response.status(500).send(error);
+    }
+})

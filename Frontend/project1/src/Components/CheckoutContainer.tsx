@@ -1,5 +1,5 @@
 import CheckoutCard from "./CheckoutCard.tsx";
-import type {CartContainerProps} from "./ThriftHappens.tsx";
+import type {CartContainerProps} from "../Types/authTypes.ts";
 
 function CheckoutContainer({cartItems, total, toggleIsVisible, isVisible, handleOnDelete, handleEmptyCart}:CartContainerProps) {
     return (
